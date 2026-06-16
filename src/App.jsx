@@ -11,6 +11,16 @@ function App() {
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [selected, setSelected] = useState(null);
+  const [debouncedValue, setDebouncedValue] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedValue(inputValue)
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [inputValue]);
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -19,7 +29,7 @@ function App() {
       setCards(null);
 
       try {
-        const query = inputValue.trim().toLowerCase();
+        const query = debouncedValue.trim().toLowerCase();
         const response = await fetch(
           `https://rickandmortyapi.com/api/character/?name=${query}&page=${currentPage}`,
         );
@@ -49,7 +59,7 @@ function App() {
     };
 
     fetchData();
-  }, [inputValue, currentPage]);
+  }, [debouncedValue, currentPage]);
 
   function handleNextClick() {
     if (currentPage < totalPages) {
